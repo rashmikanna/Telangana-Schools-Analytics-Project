@@ -9,6 +9,7 @@ A school-level analytics platform for Telangana, built on real government data (
 pip install -r requirements.txt
 python src/pipeline/profile.py          # data-quality report  -> reports/
 python -m src.pipeline.clean            # clean school table    -> data/processed/
+python -m src.features.build            # indicators + district summary
 pytest                                   # validation tests
 ```
 
@@ -20,10 +21,21 @@ pytest                                   # validation tests
    - Never silently drops or "fixes" data: contradictory values become missing, and every problem is recorded in
      `flags_<year>.csv` (12 flag types, 19,044 schools flagged). This flag list drives the app's data-verification queue.
    - Year is a parameter (`--year`), so a newer UDISE export with the same schema can be loaded the same way.
-3. **Features**: pupil-teacher ratio, infrastructure index, equity measures *(Day 3)*
-4. **Models**: school typology clusters + anomaly detection + transparent risk index *(Day 4)*
-5. **App**: Streamlit dashboard *(Day 5)*
-6. **Assistant**: natural-language questions answered by real pandas queries *(Day 6)*
+3. **Features** (`src/features/build.py`): about 20 explainable indicators per school, plus a 33-district summary.
+   - Teacher shortfall against the RTE/RMSA pupil-teacher norms (30:1 primary, 35:1 upper primary, 30:1 secondary)
+   - Infrastructure score = share of the 8 basic facilities in the RTE Schedule that a school has
+   - Equity: share of girls, SC, ST and children with special needs; girls enrolled with no functional girls' toilet
+
+   **First findings (government schools, 2017-18):**
+   - 89% of government schools are *within* the pupil-teacher norm, yet 3,992 have a single teacher and
+     3,153 are short of teachers by norm (8,628 teachers in total). The problem is how teachers are **distributed**, not how many there are.
+   - Single-teacher schools are concentrated in the tribal districts: 36% of schools in Kumuram Bheem Asifabad and
+     28% in Adilabad, against about 11% statewide.
+   - 5,781 government schools have 20 or fewer students.
+   - Ramps (41%) and pucca boundary walls (38%) are the least common facilities; drinking water (98.5%) is almost universal.
+4. **Models**: school typology clusters + anomaly detection + transparent risk index *(in progress)*
+5. **App**: Streamlit dashboard *(in progress)*
+6. **Assistant**: natural-language questions answered by real pandas queries *(in progress)*
 
 ## Repository layout
 ```

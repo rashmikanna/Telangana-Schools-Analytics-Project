@@ -1,4 +1,4 @@
-"""Day 1: profile the 11 raw DISE 2017-18 files and write reports/data_quality_report.md"""
+"""Profile the 11 raw DISE 2017-18 files and write reports/data_quality_report.md"""
 import pandas as pd, numpy as np
 from pathlib import Path
 R=Path('data/raw'); OUT=Path('reports/data_quality_report.md')

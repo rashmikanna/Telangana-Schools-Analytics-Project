@@ -1,4 +1,4 @@
-"""Day 2: clean and merge the 11 raw DISE files into one school-level table.
+"""Clean and merge the 11 raw DISE files into one school-level table.
 
 Usage:  python -m src.pipeline.clean [--raw data/raw] [--out data/processed] [--year 2017-18]
 
