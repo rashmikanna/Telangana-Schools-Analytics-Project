@@ -10,6 +10,7 @@ pip install -r requirements.txt
 python src/pipeline/profile.py          # data-quality report  -> reports/
 python -m src.pipeline.clean            # clean school table    -> data/processed/
 python -m src.features.build            # indicators + district summary
+python -m src.models.run                # risk index, typology, anomalies -> reports/model_report.md
 pytest                                   # validation tests
 ```
 
@@ -33,7 +34,15 @@ pytest                                   # validation tests
      28% in Adilabad, against about 11% statewide.
    - 5,781 government schools have 20 or fewer students.
    - Ramps (41%) and pucca boundary walls (38%) are the least common facilities; drinking water (98.5%) is almost universal.
-4. **Models**: school typology clusters + anomaly detection + transparent risk index *(in progress)*
+4. **Models** (`src/models/`, full results in `reports/model_report.md`)
+   - **Risk index** for 28,878 government schools: 8 components (teacher shortfall, single teacher, PTR, missing facilities,
+     girls' toilets, classroom repair, crowding, learning), each a percentile rank, combined with weights the user can change.
+     Every score can be broken down into its parts, and each school gets a "main driver".
+     *Robustness:* with all weights randomly shifted by up to ±50%, rank correlation stays at 0.98 (median), and 84% of High-tier schools stay High.
+   - **School typology** (K-Means, k chosen by silhouette): 5 types, including a distinct group of 3,790 single-teacher small
+     schools, 58% of whose students are ST. The silhouette is low (~0.27), so the types are treated as a description, not as natural classes.
+   - **Anomaly detection** (Isolation Forest): 837 implausible records (2%), such as 1,000+ students with 1 teacher. About half have
+     no rule-based flag, so the model and the rules catch different problems. Output is a human review queue, not a verdict.
 5. **App**: Streamlit dashboard *(in progress)*
 6. **Assistant**: natural-language questions answered by real pandas queries *(in progress)*
 
