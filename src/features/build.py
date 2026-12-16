@@ -39,7 +39,7 @@ def school_features(s: pd.DataFrame) -> pd.DataFrame:
     f["girls_toilet_ok"] = f.toilets_girls_functional.gt(0) | f.enrol_girls.eq(0)
     f["girls_without_toilet"] = f.enrol_girls.gt(0) & f.toilets_girls_functional.eq(0)
     f["has_pucca_wall"] = f.boundary_wall.eq("Pucca")
-    f["has_drinking_water"] = f.has_drinking_water.fillna(False).astype(bool)
+    f["has_drinking_water"] = f.has_drinking_water.astype("boolean").fillna(False).astype(bool)
     f["facilities_present"] = f[FACILITIES].sum(axis=1)
     f["infrastructure_score"] = (100 * f.facilities_present / len(FACILITIES)).round(1)
     # --- equity / inclusion
@@ -60,7 +60,7 @@ def district_summary(f: pd.DataFrame) -> pd.DataFrame:
         "students": g.enrolment.sum(),
         "teachers": g.teachers.sum(),
         "pct_government_schools": 100 * g.is_government.mean(),
-        "pct_students_in_govt": 100 * g.apply(lambda x: x.enrolment[x.is_government].sum() / x.enrolment.sum()),
+        "pct_students_in_govt": 100 * a.enrolment.where(a.is_government, 0).groupby(a.district).sum() / g.enrolment.sum(),
         "pupil_teacher_ratio": g.enrolment.sum() / g.teachers.sum(),
         "pct_single_teacher": 100 * g.is_single_teacher.mean(),
         "pct_small_schools": 100 * g.is_small_school.mean(),

@@ -17,7 +17,7 @@ Scored 28,878 active government schools. Each component is a percentile rank (1 
 | `crowding` | 0.10 | Students per classroom |
 | `learning` | 0.10 | Few students scoring >60% (Class 5/8) |
 
-Tiers: **High** = top 10% (2,885 schools), **Elevated** = next 20% (5,787), **Low** = the rest.
+Tiers: **High** = top 10% (2,885 schools), **Medium** = next 20% (5,787), **Low** = the rest.
 
 **Robustness check.** Each weight was randomly changed by up to ±50%, 200 times:
 - Rank correlation with the default ranking: median 0.978, worst 0.917
@@ -87,10 +87,10 @@ Top 10 most unusual records:
 |   36161502715 | Tswreis (G) Andole                         | Sangareddy         |         477 |          1 | c1_vs_c5             |           0.705 |
 |   36220590898 | Sri Chaitanya Jr.Kalasala , Narayanaguda,  | Hyderabad          |        1879 |          1 | students_vs_teachers |           0.704 |
 |   36220590879 | T.Francis Xavier Jr.College , Barkathpura, | Hyderabad          |        1366 |          1 | students_vs_teachers |           0.698 |
-|   36221692693 | Princess Esin Girls High School            | Hyderabad          |        1635 |          1 | students_vs_teachers |           0.696 |
 |   36221192033 | Phoenix International School               | Hyderabad          |        1058 |          1 | students_vs_teachers |           0.696 |
+|   36221692693 | Princess Esin Girls High School            | Hyderabad          |        1635 |          1 | students_vs_teachers |           0.696 |
 |   36230801605 | St Philomeena P School                     | Rangareddy         |           1 |          3 | students_vs_teachers |           0.693 |
-|   36220390607 | Railway School Boys High School Lalaguda   | Hyderabad          |           1 |         10 | students_vs_teachers |           0.692 |
 |   36171201697 | Adarsha Junior College Medak               | Medak              |         954 |          1 | books_vs_students    |           0.692 |
+|   36220390607 | Railway School Boys High School Lalaguda   | Hyderabad          |           1 |         10 | students_vs_teachers |           0.692 |
 |   36211100178 | Satya Sai School                           | Medchal-Malkajgiri |           2 |          9 | students_vs_teachers |           0.69  |
 |   36221200154 | New Rising Sun School, Ismail Nagar        | Hyderabad          |        1138 |          3 | books_vs_students    |           0.689 |

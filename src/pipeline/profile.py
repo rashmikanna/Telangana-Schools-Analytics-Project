@@ -61,4 +61,4 @@ w(f"- Schools with 20 or fewer students: **{(tot<=20).sum():,}**")
 w(f"- Repeaters recorded: **{RP.to_numpy().sum():,}** (very low; repeater data is likely under-reported)")
 w("\n## 4. Codebook source\n\nCode lists are from the official U-DISE 2017-18 Data Capture Format; see `src/pipeline/codebook.py`. "
   "Water-source codes are not printed in the DCF and are inferred from the value distribution (marked as an assumption).")
-OUT.write_text("\n".join(L)); print("\n".join(L))
+OUT.write_text("\n".join(L), encoding="utf-8"); print("\n".join(L))

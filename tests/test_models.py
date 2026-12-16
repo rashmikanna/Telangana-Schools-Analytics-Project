@@ -18,7 +18,7 @@ def test_risk_score_is_sum_of_contributions(gov):
 
 def test_tiers_follow_percentiles(gov):
     share = risk_index(gov).risk_tier.value_counts(normalize=True)
-    assert abs(share["High"] - 0.10) < 0.01 and abs(share["Elevated"] - 0.20) < 0.01
+    assert abs(share["High"] - 0.10) < 0.01 and abs(share["Medium"] - 0.20) < 0.01
 
 def test_weights_change_ranking_in_expected_direction(gov):
     only_infra = {k: (1.0 if k == "infrastructure" else 0.0) for k in DEFAULT_WEIGHTS}

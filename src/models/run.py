@@ -11,17 +11,30 @@ from .risk import risk_index, weight_sensitivity, COMPONENTS
 from .typology import fit_typology
 from .anomaly import detect
 
-def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--year", default="2017-18"); a = ap.parse_args()
-    p = Path("data/processed"); f = pd.read_parquet(p / f"school_features_{a.year}.parquet")
-    gov = f[f.is_government & f.enrolment.gt(0)]
-    risk = risk_index(gov); sens = weight_sensitivity(gov)
+BASE_YEAR = "2017-18"
+
+def govt_active(f: pd.DataFrame) -> pd.DataFrame:
+    return f[f.is_government & f.enrolment.gt(0)]
+
+def score_year(year: str, report: bool = True, p: Path = Path("data/processed")) -> pd.DataFrame:
+    """Score one year's schools and save school_scores_<year>.parquet; optionally write the model report.
+    Later years are scored against the base year (fixed yardstick) so risk is comparable over time."""
+    f = pd.read_parquet(p / f"school_features_{year}.parquet")
+    gov = govt_active(f)
+    ref = None if year == BASE_YEAR else govt_active(pd.read_parquet(p / f"school_features_{BASE_YEAR}.parquet"))
+    risk = risk_index(gov, ref=ref)
     types, prof, sil = fit_typology(gov)
     anom = detect(f[f.enrolment > 0])
-    flags = pd.read_csv(p / f"flags_{a.year}.csv")
-    rule_flagged = set(flags.school_code.astype(str))
     out = f[["school_name", "district", "mandal", "management_group", "enrolment", "teachers", "n_flags"]].join(risk).join(types).join(anom)
-    out.to_parquet(p / f"school_scores_{a.year}.parquet")
+    out.to_parquet(p / f"school_scores_{year}.parquet")
+    if report:
+        write_report(year, f, gov, out, anom, prof, sil, pd.read_csv(p / f"flags_{year}.csv"))
+    return out
+
+def write_report(year, f, gov, out, anom, prof, sil, flags):
+    sens = weight_sensitivity(gov)
+    rule_flagged = set(flags.school_code.astype(str))
+    a = argparse.Namespace(year=year)
 
     an = anom[anom.is_anomaly]
     overlap = an.index.isin(list(rule_flagged)).mean()
@@ -32,7 +45,7 @@ def main():
          "| Component | Default weight | Meaning |\n|---|---|---|"]
     L += [f"| `{k}` | {v[2]:.2f} | {v[3]} |" for k, v in COMPONENTS.items()]
     t = out.risk_tier.value_counts()
-    L += [f"\nTiers: **High** = top 10% ({t.get('High',0):,} schools), **Elevated** = next 20% ({t.get('Elevated',0):,}), **Low** = the rest.\n",
+    L += [f"\nTiers: **High** = top 10% ({t.get('High',0):,} schools), **Medium** = next 20% ({t.get('Medium',0):,}), **Low** = the rest.\n",
           "**Robustness check.** Each weight was randomly changed by up to ±50%, 200 times:",
           f"- Rank correlation with the default ranking: median {sens['spearman_median']:.3f}, worst {sens['spearman_min']:.3f}",
           f"- Share of High-tier schools still High: median {sens['high_tier_overlap_median']:.0%}, worst {sens['high_tier_overlap_min']:.0%}",
@@ -57,7 +70,11 @@ def main():
           "Most common reason:\n", an.anomaly_reason.value_counts().to_frame("schools").to_markdown(),
           "\nTop 10 most unusual records:\n",
           out.sort_values("anomaly_score", ascending=False).head(10)[["school_name", "district", "enrolment", "teachers", "anomaly_reason", "anomaly_score"]].to_markdown()]
-    Path("reports/model_report.md").write_text("\n".join(L)); print("\n".join(L))
+    Path("reports/model_report.md").write_text("\n".join(L), encoding="utf-8"); print("\n".join(L))
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--year", default="2017-18"); a = ap.parse_args()
+    score_year(a.year)
 
 if __name__ == "__main__":
     main()

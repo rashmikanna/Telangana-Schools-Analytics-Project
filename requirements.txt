@@ -3,6 +3,9 @@ numpy
 pyarrow
 scikit-learn
 tabulate
-streamlit
+streamlit>=1.45
 plotly
+shapely
 pytest
+requests
+matplotlib

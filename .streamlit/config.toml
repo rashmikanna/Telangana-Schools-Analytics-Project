@@ -1,0 +1,38 @@
+[theme]
+base = "light"
+primaryColor = "#5b6cf0"
+backgroundColor = "#f4f5fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1f2433"
+font = "Plus Jakarta Sans, sans-serif"
+headingFont = "Plus Jakarta Sans, sans-serif"
+baseFontSize = 15
+baseRadius = "10px"
+
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/plus-jakarta-sans-latin-400-normal.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/plus-jakarta-sans-latin-500-normal.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/plus-jakarta-sans-latin-600-normal.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/plus-jakarta-sans-latin-700-normal.woff2"
+weight = 700
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/plus-jakarta-sans-latin-800-normal.woff2"
+weight = 800
+
+[server]
+headless = true
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
