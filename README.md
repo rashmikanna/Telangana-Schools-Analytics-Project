@@ -16,13 +16,15 @@ The data used here is the DISE 2017-18 school census for all 42,834 schools in T
 
 ## Features
 
+- School Risk Index: a 0-100 score for every government school, based on teacher shortages, facilities, crowding and exam results, showing which factors raise each school's score
 - Statewide overview with a district risk map
 - Key findings in plain language for each year
 - Trends across years for the state and each district
 - District reports with mandal-level tables
 - School search with a profile for every school
-- At-risk school list with adjustable risk weights
-- Data verification list for officers to correct errors
+- At-risk school list ranked by the risk index, with adjustable weights
+- School types: K-Means clustering groups government schools with similar size, staffing and facilities, so similar schools can be compared
+- Data verification list for officers to correct errors, including unusual records flagged by an Isolation Forest machine-learning model
 - Ask AI: questions in plain English, answered from the data with the calculation shown to simplify understanding and aid decision making
 
 ## Run it locally

@@ -34,19 +34,19 @@ st.write("")
 
 l, r = st.columns([1.15, 1], gap="medium")
 with l:
-    with card("Overall risk by district", "Average risk score of government schools, all 8 factors counting equally. Darker = higher risk.", "ruler"):
-        chart(district_map(district_score, "Average risk score (0-100)", True, ".1f", height=540))
+    with card("Overall risk by district", "Average School Risk Index of government schools, all 8 factors counting equally. Darker = higher risk.", "ruler"):
+        chart(district_map(district_score, "Average School Risk Index (0-100)", True, ".1f", height=540))
         st.markdown("<span class='muted'>Want a different indicator? Open <b>District reports</b> to colour the map by any measure.</span>",
                     unsafe_allow_html=True)
 with r:
     with card("Where high-risk schools are", "% of each district's government schools that are high risk "
-              "(risk score in the worst 10% of 2017-18 schools). The line is the Telangana average.", "alert", "red"):
+              "(School Risk Index in the worst 10% of 2017-18 schools). The line is the Telangana average.", "alert", "red"):
         chart(ranked(d.pct_high_risk, "% of government schools", True, reference=round(state_high, 1), top=14, height=560, suffix="%",
                      colour="#e3736a", ref_label="Average"))
 
 l, r = st.columns([1, 1], gap="medium")
 with l:
-    with card("What drives risk", "How much each factor adds, on average, to the risk score of a high-risk school", "trend", "amber"):
+    with card("What drives risk", "How much each factor adds, on average, to the School Risk Index of a high-risk school", "trend", "amber"):
         contrib = (100 * high[[c for c in high.columns if c.startswith("contrib_")]].mean()).sort_values(ascending=False)
         keys = [c.removeprefix("contrib_") for c in contrib.index]
         chart(hbar(pd.Series(contrib.values, index=[DRIVER_LABELS[k] for k in keys]), "Points", [DRIVER_COLORS[k] for k in keys], ".1f", height=330,

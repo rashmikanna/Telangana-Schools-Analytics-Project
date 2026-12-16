@@ -24,7 +24,7 @@ AREA_MEASURES = {
     "pct_single_teacher": ("Single-teacher schools (%)", True, ".1f", "%"),
     "teacher_shortfall_govt": ("Teachers short of RTE norm (govt)", True, ",.0f", ""),
     "pct_high_risk": ("Government schools at high risk (%)", True, ".1f", "%"),
-    "avg_risk_score": ("Average risk score (govt, 0-100)", True, ".1f", ""),
+    "avg_risk_score": ("Average School Risk Index (govt, 0-100)", True, ".1f", ""),
     "avg_infrastructure_score": ("Infrastructure score (0-100)", False, ".1f", ""),
     "pct_girls_without_toilet": ("Schools with no girls' washroom (%)", True, ".1f", "%"),
     "pct_no_electricity": ("Schools without electricity (%)", True, ".1f", "%"),

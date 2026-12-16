@@ -34,8 +34,8 @@ SCHOOL_COLUMNS = {
     "girls_toilet_ok": "bool, working girls' washroom (or no girls)", "girls_without_toilet": "True if girls are enrolled but there is no working girls' washroom",
     "has_computer_lab": "bool", "computers": "number of computers", "infrastructure_score": "0-100, share of 8 basic facilities present",
     "c5_pass_rate": "Class 5 exam pass rate 0-1", "c8_pass_rate": "Class 8 exam pass rate 0-1",
-    "risk_score": "0-100, government schools only (NaN for others); higher = more at risk",
-    "risk_tier": "'High', 'Medium', 'Low' (government schools only)", "top_risk_driver": "biggest factor in the risk score",
+    "risk_score": "the School Risk Index, 0-100, government schools only (NaN for others); higher = more at risk",
+    "risk_tier": "'High', 'Medium', 'Low' from the School Risk Index (government schools only)", "top_risk_driver": "biggest factor in the School Risk Index",
     "n_flags": "number of data-quality problems found in the record", "is_anomaly": "True if the unusual-record model flagged it",
 }
 DISTRICT_COLUMNS = {

@@ -47,13 +47,13 @@ def profile(code):
                 st.markdown("<span class='muted'>No students enrolled.</span>", unsafe_allow_html=True)
     with c3:
         if isinstance(s.risk_tier, str):
-            with card(f"Risk score: {s.risk_score:.0f} / 100", f"Biggest reason: {DRIVER_LABELS[s.top_risk_driver].lower()}", "trend", "amber"):
+            with card(f"School Risk Index: {s.risk_score:.0f} / 100", f"Biggest reason: {DRIVER_LABELS[s.top_risk_driver].lower()}", "trend", "amber"):
                 contrib = s.filter(like="contrib_").astype(float).mul(100).rename(lambda k: k.removeprefix("contrib_")).sort_values(ascending=False)
                 chart(hbar(pd.Series(contrib.values, index=[DRIVER_LABELS[k] for k in contrib.index]), "Points",
                            [DRIVER_COLORS[k] for k in contrib.index], ".1f", height=250, suffix=" pts"))
         else:
-            with card("Risk score", "Not rated", "trend", "amber"):
-                st.markdown("<span class='muted'>Risk scores are calculated for government schools only.</span>", unsafe_allow_html=True)
+            with card("School Risk Index", "Not rated", "trend", "amber"):
+                st.markdown("<span class='muted'>The School Risk Index is calculated for government schools only.</span>", unsafe_allow_html=True)
     timeline(code)
 
 def timeline(code):
@@ -68,7 +68,7 @@ def timeline(code):
     with card("Over the years", f"Same school code every year; {years()[0]} is real data, later years simulated{note}", "trend", "brand"):
         cols = st.columns(4, gap="medium")
         for col, (k, lab, colr, fmt) in zip(cols, [("enrolment", "Students", CATEGORICAL[0], ",.0f"), ("teachers", "Teachers", CATEGORICAL[2], ",.0f"),
-                                                   ("risk_score", "Risk score (0-100)", CATEGORICAL[1], ".0f"),
+                                                   ("risk_score", "School Risk Index (0-100)", CATEGORICAL[1], ".0f"),
                                                    ("infrastructure_score", "Infrastructure score", CATEGORICAL[6], ".0f")]):
             v = h[k]
             with col:
@@ -99,7 +99,7 @@ with card("Find a school", "", "school"):
     if man != "All mandals": x = x[x.mandal == man]
     if q:
         x = x[x.index.str.startswith(q.strip())] if q.strip().isdigit() else x[x.school_name.str.contains(q.strip(), case=False, regex=False)]
-    st.markdown("<div class='notice'><b>Risk levels are shown for government schools only.</b> The risk score is built on RTE norms "
+    st.markdown("<div class='notice'><b>Risk levels are shown for government schools only.</b> The School Risk Index is built on RTE norms "
                 "(teacher ratios, basic facilities) that the government is responsible for, so private and aided schools are listed without one.</div>",
                 unsafe_allow_html=True)
 

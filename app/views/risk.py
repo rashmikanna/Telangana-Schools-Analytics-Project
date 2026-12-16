@@ -10,7 +10,7 @@ year = selected_year()
 f, _, _ = load(year)
 gov = f[f.risk_tier.notna()]
 ref = (lambda b: b[b.risk_tier.notna()])(load(BASE_YEAR)[0]) if is_simulated(year) else None
-header("At-risk schools", f"Rank the {len(gov):,} government schools by risk. Decide what counts most with the weights; everything on this page updates at once.")
+header("At-risk schools", f"Rank the {len(gov):,} government schools by their School Risk Index. Decide what counts most with the weights; everything on this page updates at once.")
 st.write("")
 DEFAULT_PCT = {k: int(round(v * 100)) for k, v in DEFAULT_WEIGHTS.items()}
 for k, v in DEFAULT_PCT.items():
@@ -27,7 +27,7 @@ with left:
         tier = st.multiselect("Risk level", ["High", "Medium", "Low"], default=["High"], placeholder="All levels")
     st.write("")
     with card("Risk weights", "Decide how much each factor counts", "trend", "brand", key="weights"):
-        st.markdown("<div class='explain' style='margin-bottom:6px'>Each school gets a <b>risk score (0–100)</b> from these 8 factors. "
+        st.markdown("<div class='explain' style='margin-bottom:6px'>Each school gets a <b>School Risk Index (0–100)</b> from these 8 factors. "
                     "Drag a slider right to make it count more.<br>High risk = a score in the worst 10% of 2017-18 schools · next 20% = Medium. "
                     "Later years use the same 2017-18 yardstick, so the number of high-risk schools can go up or down.</div>", unsafe_allow_html=True)
         total = sum(st.session_state[f"w_{k}"] for k in DEFAULT_PCT) or 1
@@ -55,13 +55,13 @@ with right:
           dict(label="Teachers needed", value=f"{inr(int(x.teacher_shortfall.sum()))}", icon="trend", tone="red", sub="to meet RTE norms"),
           dict(label="Single-teacher", value=f"{inr(int((x.teachers == 1).sum()))}", icon="user-x", tone="amber", sub="schools in this list")], cols=2)
     st.write("")
-    with card("Why these schools are at risk", "What makes up the risk score of the schools in this list", "trend", "amber"):
+    with card("Why these schools are at risk", "What makes up the School Risk Index of the schools in this list", "trend", "amber"):
         avg = (100 * r.loc[x.index, contrib_cols].mean()).sort_values(ascending=False) if len(x) else pd.Series(0.0, index=contrib_cols)
         keys = [c.removeprefix("contrib_") for c in avg.index]
         chart(hbar(pd.Series(avg.values, index=[DRIVER_LABELS[k] for k in keys]), "Points", [DRIVER_COLORS[k] for k in keys], ".1f",
                    height=300, suffix=" pts"))
         top = DRIVER_LABELS[keys[0]].lower()
-        st.markdown(f"<div class='explain'>Their average risk score is <b>{x.risk_score.mean():.0f} out of 100</b>. Each bar shows how many of "
+        st.markdown(f"<div class='explain'>Their average School Risk Index is <b>{x.risk_score.mean():.0f} out of 100</b>. Each bar shows how many of "
                     f"those points come from one factor: the longer the bar, the bigger that reason. Here the biggest reason is <b>{top}</b>. "
                     "A factor set to 0% in the weights adds nothing.</div>", unsafe_allow_html=True)
     st.write("")
