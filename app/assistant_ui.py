@@ -7,7 +7,7 @@ import os
 import pandas as pd
 import streamlit as st
 from common import load, load_panel, selected_year, years
-from theme import hbar, chart, CATEGORICAL
+from theme import hbar, chart, icon, CATEGORICAL
 from src.assistant.ask import ask, gemini, tables_for, Answer
 
 EXAMPLES = [
@@ -78,7 +78,7 @@ def _show(a: Answer, year: str):
         st.caption(f"Data year: {year}" + (" (simulated)" if year != years()[0] else ""))
 
 
-@st.dialog("Ask AI", width="large", icon=":material/auto_awesome:")
+@st.dialog("Ask AI", width="large", icon=":material/forum:")
 def _chat():
     year = selected_year()
     if not _secret("GEMINI_API_KEY"):
@@ -89,14 +89,14 @@ def _chat():
                     unsafe_allow_html=True)
         return
     sim = " (simulated)" if year != years()[0] else ""
-    st.markdown(f"""<div class='askhero'><div class='ico'>✦</div><div><b>Ask a question in plain English</b>
+    st.markdown(f"""<div class='askhero'><div class='ico'>{icon('chat', '#ffffff', 24)}</div><div><b>Ask a question in plain English</b>
 <span>I look it up in the {year}{sim} school records with a real query, then explain the answer. Open
 <i>How this was worked out</i> under any answer to see the exact calculation.</span></div></div>""", unsafe_allow_html=True)
     chat = st.session_state.setdefault("chat", [])
     for q, a in chat:
         with st.chat_message("user", avatar=":material/person:"):
             st.markdown(q)
-        with st.chat_message("assistant", avatar=":material/auto_awesome:"):
+        with st.chat_message("assistant", avatar=":material/forum:"):
             _show(a, year)
     pick = None
     if not chat:
@@ -124,5 +124,5 @@ def _chat():
 def assistant_button():
     """Floating 'Ask AI' button, bottom-right on every page."""
     with st.container(key="askfab"):
-        if st.button("Ask AI", icon=":material/auto_awesome:", type="primary", help="Ask a question in plain English"):
+        if st.button("Ask AI", icon=":material/forum:", type="primary", help="Ask a question in plain English"):
             _chat()

@@ -7,7 +7,7 @@ Colour carries meaning:
 - GOOD / CRITICAL: present / missing, always paired with an icon or label
 """
 from __future__ import annotations
-import json
+import json, os
 from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -15,8 +15,18 @@ import plotly.graph_objects as go
 import plotly.io as pio
 import streamlit as st
 
-BRAND, BRAND_SOFT = "#4f46e5", "#eef0ff"
-INK, INK_SOFT, RULE, SURFACE, PAGE = "#111827", "#475467", "#eaecf3", "#ffffff", "#f4f5fa"
+# Colour schemes: flat colours, no gradients or glows. TS_THEME picks one (used to compare schemes); the app uses "C".
+SCHEMES = {
+    "A": dict(brand="#1d3557", soft="#e8edf5", accent="#e9a23b", accent_ink="#3b2604", page="#f2f4f7", surface="#ffffff",
+              rule="#e1e5ec", head_text="#d6e0ee"),                                   # navy and marigold
+    "B": dict(brand="#0f4c5c", soft="#e2eef0", accent="#d9a441", accent_ink="#3a2a05", page="#eef3f2", surface="#ffffff",
+              rule="#dbe5e5", head_text="#cfe3e7"),                                   # deep teal and mustard
+    "C": dict(brand="#24292f", soft="#eceef1", accent="#2f6fb3", accent_ink="#ffffff", page="#ffffff", surface="#f8f9fa",
+              rule="#e3e5e8", head_text="#cfd3d9"),                                   # charcoal and blue
+}
+SCHEME = SCHEMES.get(os.environ.get("TS_THEME", "C"), SCHEMES["C"])
+BRAND, BRAND_SOFT, ACCENT, ACCENT_INK = SCHEME["brand"], SCHEME["soft"], SCHEME["accent"], SCHEME["accent_ink"]
+INK, INK_SOFT, RULE, SURFACE, PAGE = "#111827", "#475467", SCHEME["rule"], SCHEME["surface"], SCHEME["page"]
 NEUTRAL_BAR = "#d9dceb"          # only for genuinely empty / no-data marks
 BETTER = "#58b48f"               # "fine" / better than average / low risk (checked against coral and peach for colour blindness)
 MID = "#e5a93c"                  # middle band in traffic-light scales
@@ -29,7 +39,7 @@ DRIVER_COLORS = dict(zip(["teacher_shortfall", "single_teacher", "infrastructure
                           "pupil_teacher", "classroom_repair", "crowding", "learning"], CATEGORICAL))
 TIER_COLORS = {"High": "#e47549", "Medium": "#f9c4a2", "Low": "#58b48f"}
 TONES = {  # icon colour, chip background
-    "brand": (BRAND, "#eef0ff"), "blue": ("#2563eb", "#e8f0fe"), "teal": ("#0f9488", "#e3f6f3"),
+    "brand": (BRAND, BRAND_SOFT), "blue": ("#2563eb", "#e8f0fe"), "teal": ("#0f9488", "#e3f6f3"),
     "red": ("#c53030", "#fdecec"), "amber": ("#b45309", "#fff4e0"), "green": ("#15803d", "#e7f6ec"),
 }
 
@@ -43,6 +53,7 @@ ICONS = {
     "shield": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
     "warn": '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     "database": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+    "chat": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/>',
     "ruler": '<path d="M3 3v18h18"/><path d="M7 16v-3"/><path d="M11 16v-6"/><path d="M15 16v-9"/><path d="M19 16v-4"/>',
 }
 
@@ -70,12 +81,12 @@ def num(v, fmt: str) -> str:
         return inr(v, d)
     return f"{v:{fmt}}"
 
-BRAND_MARK = """<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tsmark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#3730a3"/></linearGradient></defs>
-  <rect width="64" height="64" rx="16" fill="url(#tsmark)"/>
+BRAND_MARK = f"""<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="16" fill="{BRAND}"/>
   <path d="M12 27 L32 12 L52 27" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="17" y="38" width="7" height="12" rx="2.5" fill="#ffffff" opacity=".75"/>
   <rect x="28.5" y="33" width="7" height="17" rx="2.5" fill="#ffffff"/>
-  <rect x="40" y="28" width="7" height="22" rx="2.5" fill="#fbbf24"/>
+  <rect x="40" y="28" width="7" height="22" rx="2.5" fill="{ACCENT}"/>
 </svg>"""
 
 def icon(name: str, colour: str, size: int = 22) -> str:
@@ -102,14 +113,14 @@ h1, h2, h3 {{ font-weight: 800 !important; letter-spacing: -0.02em !important; }
 [data-testid="stSidebar"] {{ min-width: 300px !important; max-width: 300px !important; }}
 [data-testid="stSidebarNavLink"] {{ border-radius: 14px; padding: .7rem .85rem !important; margin: 5px 0; gap: .9rem; min-height: 58px; }}
 [data-testid="stSidebarNavLink"] p, [data-testid="stSidebarNavLink"] span {{ font-size: 1.22rem !important; font-weight: 700; color: #111827; line-height: 1.3; }}
-[data-testid="stSidebarNavLink"]:hover {{ background: #f5f6fb; }}
+[data-testid="stSidebarNavLink"]:hover {{ background: {BRAND_SOFT}; }}
 [data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] {{ font-size: 1.45rem !important; min-width: 44px !important; width: 44px !important;
     height: 44px !important; line-height: 44px !important; border-radius: 10px; display: inline-flex !important; align-items: center;
     justify-content: center; text-align: center; overflow: visible; }}
 [data-testid="stSidebarNavLink"] > span:first-child, [data-testid="stSidebarNavLink"] > span:first-child > span {{ width: 44px; min-width: 44px; height: 44px; display:inline-flex; }}
 [data-testid="stSidebarNavLink"][aria-current="page"] {{ background: {BRAND_SOFT}; box-shadow: inset 3px 0 0 {BRAND}; }}
 [data-testid="stSidebarNavLink"][aria-current="page"] p, [data-testid="stSidebarNavLink"][aria-current="page"] span:not([data-testid="stIconMaterial"]) {{ color: {BRAND}; font-weight: 800; }}
-[data-testid="stSidebarNavItems"] li:nth-child(1) [data-testid="stIconMaterial"] {{ color: #4338ca !important; background: #eef0ff; }}
+[data-testid="stSidebarNavItems"] li:nth-child(1) [data-testid="stIconMaterial"] {{ color: {BRAND} !important; background: {BRAND_SOFT}; }}
 [data-testid="stSidebarNavItems"] li:nth-child(2) [data-testid="stIconMaterial"] {{ color: #b45309 !important; background: #fff4e0; }}
 [data-testid="stSidebarNavItems"] li:nth-child(3) [data-testid="stIconMaterial"] {{ color: #be185d !important; background: #fdeaf3; }}
 [data-testid="stSidebarNavItems"] li:nth-child(4) [data-testid="stIconMaterial"] {{ color: #0f9488 !important; background: #e3f6f3; }}
@@ -119,14 +130,14 @@ h1, h2, h3 {{ font-weight: 800 !important; letter-spacing: -0.02em !important; }
 /* floating 'Ask AI' button and chat window */
 .st-key-askfab {{ position: fixed !important; right: 28px; bottom: 26px; z-index: 999; width: auto !important; }}
 .st-key-askfab button {{ border-radius: 999px !important; padding: 16px 26px 16px 22px !important; border: 3px solid #fff !important;
-    background: linear-gradient(100deg, #3730a3, #4f46e5 55%, #7c3aed) !important; box-shadow: 0 12px 30px rgba(67,56,202,.45) !important; }}
-.st-key-askfab button p, .st-key-askfab button span {{ color: #fff !important; font-size: 1.08rem !important; font-weight: 800 !important; }}
-.st-key-askfab button [data-testid="stIconMaterial"] {{ color: #fde68a !important; font-size: 1.4rem !important; }}
-.st-key-askfab button:hover {{ transform: translateY(-2px); box-shadow: 0 16px 36px rgba(67,56,202,.55) !important; }}
+    background: {ACCENT} !important; box-shadow: 0 4px 14px rgba(16,24,40,.18) !important; }}
+.st-key-askfab button p, .st-key-askfab button span {{ color: {ACCENT_INK} !important; font-size: 1.08rem !important; font-weight: 800 !important; }}
+.st-key-askfab button [data-testid="stIconMaterial"] {{ color: {ACCENT_INK} !important; font-size: 1.4rem !important; }}
+.st-key-askfab button:hover {{ filter: brightness(.95); }}
 .askhero {{ display:flex; gap: 14px; align-items:center; padding: 16px 18px; border-radius: 16px; margin-bottom: 6px;
-    background: linear-gradient(100deg, #eef0ff, #f5efff); border: 1px solid #e0dcfb; }}
+    background: {BRAND_SOFT}; border: 1px solid {RULE}; }}
 .askhero .ico {{ width: 46px; height: 46px; border-radius: 14px; flex: none; display:flex; align-items:center; justify-content:center;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fde68a; font-size: 1.4rem; }}
+    background: {BRAND}; color: #fff; font-size: 1.4rem; }}
 .askhero b {{ display:block; font-size: 1.1rem; color: {INK}; }}
 .askhero span {{ color: #475467; font-size: .93rem; line-height: 1.5; }}
 .asklabel {{ font-weight: 800; color: {INK}; margin: 10px 0 2px; }}
@@ -136,24 +147,24 @@ h1, h2, h3 {{ font-weight: 800 !important; letter-spacing: -0.02em !important; }
     justify-content: flex-start !important; text-align: left !important; width: 100%; }}
 [data-testid="stDialog"] [class*="st-key-ex_"] button p {{ font-size: .95rem !important; color: #1f2937 !important; text-align: left !important;
     white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }}
-[data-testid="stDialog"] [class*="st-key-ex_"] button:hover {{ border-color: #a5b4fc !important; background: #f5f6ff !important; }}
+[data-testid="stDialog"] [class*="st-key-ex_"] button:hover {{ border-color: {BRAND} !important; background: {BRAND_SOFT} !important; }}
 [data-testid="stDialog"] [data-testid="stChatMessage"] {{ border-radius: 16px; padding: 14px 16px; }}
 [data-testid="stDialog"] [data-testid="stChatMessage"] {{ background: #fff; border: 1px solid {RULE}; }}
-[data-testid="stDialog"] [data-testid="stChatMessage"]:has([aria-label*="from user"]) {{ background: #eef0ff; border-color: #d9dcfb; margin-left: 12%; }}
-[data-testid="stDialog"] [data-testid="stChatMessage"]:has([aria-label*="from user"]) p {{ font-weight: 700; color: #312e81; }}
-[data-testid="stDialog"] [data-testid="stChatMessageAvatarCustom"] {{ background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; color: #fff !important; border-radius: 10px; }}
-[data-testid="stDialog"] [data-testid="stForm"] [data-testid="stTextInputRootElement"] {{ border-radius: 14px; border: 2px solid #c7d2fe; background: #fff; min-height: 50px; }}
+[data-testid="stDialog"] [data-testid="stChatMessage"]:has([aria-label*="from user"]) {{ background: {BRAND_SOFT}; border-color: {RULE}; margin-left: 12%; }}
+[data-testid="stDialog"] [data-testid="stChatMessage"]:has([aria-label*="from user"]) p {{ font-weight: 700; color: {BRAND}; }}
+[data-testid="stDialog"] [data-testid="stChatMessageAvatarCustom"] {{ background: {BRAND} !important; color: #fff !important; border-radius: 10px; }}
+[data-testid="stDialog"] [data-testid="stChatMessageAvatarCustom"] * {{ color: #fff !important; fill: #fff !important; }}
+[data-testid="stDialog"] [data-testid="stForm"] [data-testid="stTextInputRootElement"] {{ border-radius: 14px; border: 2px solid {RULE}; background: #fff; min-height: 50px; }}
 [data-testid="stDialog"] [data-testid="stForm"] button {{ border-radius: 14px !important; min-height: 50px;
-    background: linear-gradient(100deg, #4f46e5, #7c3aed) !important; border: none !important; }}
+    background: {BRAND} !important; border: none !important; }}
 [data-testid="stDialog"] [data-testid="stForm"] button p, [data-testid="stDialog"] [data-testid="stForm"] button [data-testid="stIconMaterial"] {{
     color: #fff !important; font-weight: 800 !important; font-size: 1rem !important; }}
 .navlabel {{ font-size: .75rem; font-weight: 700; color: #98a0b3; letter-spacing: .04em; margin: .2rem .4rem .2rem; }}
-.sidefoot {{ margin-top: 1.2rem; padding: 1rem 1.1rem; border: 1px solid {RULE}; border-radius: 14px; background: #fafbff; font-size: 1rem; line-height: 1.5; color: #344054; }}
+.sidefoot {{ margin-top: 1.2rem; padding: 1rem 1.1rem; border: 1px solid {RULE}; border-radius: 14px; background: {SURFACE}; font-size: 1rem; line-height: 1.5; color: #344054; }}
 .sidefoot b {{ color: {INK}; display:block; font-size: 1.05rem; margin-bottom: 4px; }}
 
 /* cards: any st.container whose key starts with "card" */
-[class*="st-key-card"] {{ background: {SURFACE}; border: 1px solid {RULE}; border-radius: 18px; padding: 26px 30px 28px !important; gap: 0.9rem;
-    box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.04); }}
+[class*="st-key-card"] {{ background: {SURFACE}; border: 1px solid {RULE}; border-radius: 14px; padding: 26px 30px 28px !important; gap: 0.9rem; }}
 [class*="st-key-card"] [data-testid="stMarkdown"], [class*="st-key-card"] [data-testid="stMarkdownContainer"] {{ margin-bottom: 0 !important; }}
 [class*="st-key-card"] [data-testid="stMarkdownContainer"] p:last-child {{ margin-bottom: 0; }}
 [data-testid="stHorizontalBlock"] {{ align-items: stretch; }}
@@ -167,14 +178,14 @@ h1, h2, h3 {{ font-weight: 800 !important; letter-spacing: -0.02em !important; }
 
 /* top brand bar */
 .topbar {{ display:flex; justify-content:space-between; align-items:center; gap: 20px; padding: 30px 36px; margin-bottom: 20px; border-radius: 22px;
-    background: linear-gradient(100deg, #1e1b4b 0%, #3730a3 45%, #4f46e5 80%, #6366f1 100%); color: #fff; box-shadow: 0 10px 30px rgba(67,56,202,.25); }}
+    background: {BRAND}; color: #fff; border-bottom: 4px solid {ACCENT}; }}
 .topbar .brandmark {{ display:flex; align-items:center; gap: 20px; }}
-.topbar .logo {{ width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 0 0 3px rgba(255,255,255,.22), 0 8px 20px rgba(15,10,60,.35); display:flex; align-items:center; justify-content:center; }}
+.topbar .logo {{ width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255,255,255,.35); display:flex; align-items:center; justify-content:center; }}
 .topbar b {{ font-family: var(--head); font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; display:block; line-height: 1.1; color: #fff; }}
-.topbar span {{ color: #e0e7ff; font-size: 1.05rem; font-weight: 500; display:block; margin-top: 6px; max-width: 62ch; line-height: 1.45; }}
+.topbar span {{ color: {SCHEME["head_text"]}; font-size: 1.05rem; font-weight: 500; display:block; margin-top: 6px; max-width: 62ch; line-height: 1.45; }}
 .topbar .meta {{ display:flex; gap: 8px; flex-wrap: nowrap; flex: none; }}
 .topbar .meta i {{ white-space: nowrap; }}
-.topbar .meta i {{ font-style: normal; font-size: .9rem; font-weight: 700; padding: 8px 15px; border-radius: 999px; background: rgba(255,255,255,.14); color: #eef0ff; }}
+.topbar .meta i {{ font-style: normal; font-size: .9rem; font-weight: 700; padding: 8px 15px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; }}
 
 /* page header */
 .pagehead {{ display:flex; justify-content:space-between; align-items:center; gap: 16px; flex-wrap: wrap; }}
@@ -184,8 +195,7 @@ h1, h2, h3 {{ font-weight: 800 !important; letter-spacing: -0.02em !important; }
 
 /* KPI tiles */
 .kpis {{ display:grid; gap: 16px; margin: 6px 0 4px; }}
-.kpi {{ background: {SURFACE}; border: 1px solid {RULE}; border-radius: 18px; padding: 26px 26px; display:flex; gap: 18px; align-items:center;
-    box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.04); }}
+.kpi {{ background: {SURFACE}; border: 1px solid {RULE}; border-radius: 14px; padding: 26px 26px; display:flex; gap: 18px; align-items:center; }}
 .kpi .chip {{ width: 52px; height: 52px; border-radius: 14px; display:flex; align-items:center; justify-content:center; flex: none; }}
 .kpi .lab {{ color: #1f2937; font-size: 1.06rem; font-weight: 700; line-height: 1.3; }}
 .kpi .val {{ font-family: var(--head); font-size: 2rem; font-weight: 800; color: {INK}; line-height: 1.2; letter-spacing: -0.02em; margin: 2px 0; }}
@@ -208,9 +218,9 @@ h1, h2, h3 {{ font-weight: 800 !important; letter-spacing: -0.02em !important; }
 .notice {{ background: #fff7e6; border: 1px solid #f6d9a6; border-left: 5px solid #e5a93c; border-radius: 12px; padding: 14px 18px;
     color: #4a3b1d; font-size: 1rem; line-height: 1.55; margin: 2px 0 6px; }}
 .notice b {{ color: #2b2108; }}
-.simnote {{ background: #f1ebff; border: 1px solid #ddd2fb; border-radius: 12px; padding: 10px 16px; margin: -8px 0 14px; color: #3b2a6b;
+.simnote {{ background: #fdf3e1; border: 1px solid #f1dcb2; border-radius: 12px; padding: 10px 16px; margin: -8px 0 14px; color: #5c3d0a;
     font-size: .93rem; line-height: 1.5; }}
-.simnote b {{ color: #4c1d95; }}
+.simnote b {{ color: #3b2604; }}
 .tchips {{ display:flex; flex-wrap: wrap; gap: 10px; margin: 2px 0 6px; }}
 .tchip {{ border: 1px solid; border-radius: 14px; padding: 10px 14px; display:flex; flex-direction: column; gap: 2px; min-width: 190px; }}
 .tchip > b {{ font-size: .95rem; color: {INK}; }}
@@ -226,7 +236,7 @@ h1, h2, h3 {{ font-weight: 800 !important; letter-spacing: -0.02em !important; }
 .shead {{ font-size: .8rem; font-weight: 700; color: #667085; background: #f7f8fc; border-color: {RULE}; padding: 9px 14px; }}
 [class*="st-key-row_"] {{ position: relative !important; gap: 0 !important; }}
 [class*="st-key-row_"]:hover .srow {{ background: #f3f4ff; border-color: #dcdffb; }}
-[class*="st-key-row_"] .srow.sel {{ background: {BRAND_SOFT}; border-color: #b9bdf6; box-shadow: inset 4px 0 0 {BRAND}; }}
+[class*="st-key-row_"] .srow.sel {{ background: {BRAND_SOFT}; border-color: {BRAND}; box-shadow: inset 4px 0 0 {BRAND}; }}
 [class*="st-key-row_"] > [data-testid="stElementContainer"]:has(button) {{ position: absolute !important; top: 0; left: 0; right: 0; bottom: 0;
     width: 100% !important; height: 100% !important; margin: 0 !important; z-index: 2; }}
 [class*="st-key-row_"] [data-testid="stButton"], [class*="st-key-row_"] [data-testid="stButton"] > div {{ width: 100% !important; height: 100% !important; }}
